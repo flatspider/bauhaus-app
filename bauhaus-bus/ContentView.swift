@@ -54,9 +54,12 @@ struct ContentView: View {
                 .foregroundStyle(DesignTokens.secondaryText)
                 .padding()
         } else {
-            ForEach(viewModel.arrivalCards) { card in
-                ArrivalCardRow(card: card)
+            VStack(spacing: DesignTokens.arrivalCardSpacing) {
+                ForEach(viewModel.arrivalCards) { card in
+                    ArrivalCardRow(card: card)
+                }
             }
+            .padding(.top, 6)
         }
     }
 }

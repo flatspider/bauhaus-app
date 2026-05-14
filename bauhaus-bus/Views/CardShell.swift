@@ -1,29 +1,14 @@
 import SwiftUI
 
 struct CardShell<Content: View>: View {
-    let accentColor: Color
+    var cornerRadius = DesignTokens.cardCornerRadius
     @ViewBuilder let content: Content
 
     var body: some View {
-        ZStack(alignment: .topLeading) {
-            RoundedRectangle(cornerRadius: DesignTokens.cardCornerRadius, style: .continuous)
+        ZStack {
+            RoundedRectangle(cornerRadius: cornerRadius, style: .continuous)
                 .fill(DesignTokens.cardSurface)
-                .overlay(
-                    RoundedRectangle(cornerRadius: DesignTokens.cardCornerRadius, style: .continuous)
-                        .stroke(DesignTokens.cardBorder, lineWidth: 1)
-                )
-
-            GeometryReader { proxy in
-                Capsule()
-                    .fill(accentColor)
-                    .frame(
-                        width: proxy.size.width * DesignTokens.accentStripeWidthRatio,
-                        height: DesignTokens.accentStripeHeight
-                    )
-                    .offset(x: DesignTokens.cardPaddingH, y: 0)
-            }
-            .frame(height: DesignTokens.accentStripeHeight)
-            .allowsHitTesting(false)
+                .shadow(color: DesignTokens.cardShadow, radius: 7, x: 0, y: 2)
 
             content
                 .padding(.horizontal, DesignTokens.cardPaddingH)

@@ -32,33 +32,34 @@ struct ArrivalCardRow: View {
     }
 
     var body: some View {
-        CardShell(accentColor: routeColor) {
-            HStack(alignment: .lastTextBaseline, spacing: 10) {
+        CardShell(cornerRadius: DesignTokens.arrivalCardCornerRadius) {
+            HStack(alignment: .lastTextBaseline, spacing: 7) {
                 Text(card.route)
-                    .font(.system(size: 20, weight: .semibold))
+                    .font(.system(size: 20, weight: .bold))
                     .foregroundStyle(routeColor)
                     .alignmentGuide(.lastTextBaseline) { d in
                         d[.lastTextBaseline] + DesignTokens.routeLabelBaselineLift
                     }
 
                 Text(displayMinutes)
-                    .font(.system(size: 64, weight: .semibold))
+                    .font(.system(size: 68, weight: .regular))
                     .foregroundStyle(DesignTokens.primaryText)
                     .lineLimit(1)
                     .minimumScaleFactor(0.5)
 
                 if !isNow {
                     Text("min")
-                        .font(.system(size: 20, weight: .regular))
+                        .font(.system(size: 27, weight: .regular))
                         .foregroundStyle(DesignTokens.secondaryText)
                 }
 
-                Spacer(minLength: 8)
+                Spacer(minLength: 14)
 
                 rightSide
             }
-            .padding(.top, DesignTokens.accentStripeHeight + 4)
         }
+        .frame(maxWidth: DesignTokens.arrivalCardMaxWidth)
+        .frame(minHeight: DesignTokens.arrivalCardMinHeight)
     }
 
     @ViewBuilder

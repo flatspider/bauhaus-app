@@ -11,7 +11,7 @@ struct StopHeaderCard: View {
 
     var body: some View {
         Button(action: onTap) {
-            CardShell(accentColor: Color(red: 0.84, green: 0.21, blue: 0.16)) {
+            CardShell {
                 HStack(spacing: 12) {
                     Text(displayName)
                         .font(.system(size: 18, weight: .bold))
@@ -22,7 +22,6 @@ struct StopHeaderCard: View {
                         .font(.system(size: 14, weight: .semibold))
                         .foregroundStyle(DesignTokens.secondaryText)
                 }
-                .padding(.top, DesignTokens.accentStripeHeight)
             }
         }
         .buttonStyle(.plain)
