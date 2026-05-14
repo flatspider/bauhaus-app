@@ -28,16 +28,7 @@ struct ContentView: View {
                     : viewModel.stopName
             )
             .toolbar {
-                Button {
-                    Task { await viewModel.load(force: true) }
-                } label: {
-                    if viewModel.isRefreshing {
-                        ProgressView()
-                    } else {
-                        Text("Refresh")
-                    }
-                }
-                .disabled(viewModel.isLoading || viewModel.isRefreshing)
+                RefreshToolbarButton(viewModel: viewModel)
             }
             .task {
                 await viewModel.load()

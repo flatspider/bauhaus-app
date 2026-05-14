@@ -68,4 +68,14 @@ final class StopViewModel {
         guard let last = lastFetchAt else { return nil }
         return Int(now.timeIntervalSince(last))
     }
+
+    func refreshCooldownSeconds(at now: Date) -> Int {
+        guard let last = lastRequestAt else { return 0 }
+        let remaining = RefreshPolicy.minRequestGap - now.timeIntervalSince(last)
+        return max(0, Int(ceil(remaining)))
+    }
+
+    func canManuallyRefresh(at now: Date) -> Bool {
+        !isLoading && !isRefreshing && refreshCooldownSeconds(at: now) == 0
+    }
 }
