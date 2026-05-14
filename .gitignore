@@ -1,0 +1,20 @@
+# Xcode user state
+xcuserdata/
+*.xcuserstate
+
+# Xcode build output
+DerivedData/
+build/
+*.xcresult
+
+# Swift Package Manager
+.build/
+Package.resolved
+
+# macOS
+.DS_Store
+
+# Local configuration
+.env
+.env.*
+!.env.example
