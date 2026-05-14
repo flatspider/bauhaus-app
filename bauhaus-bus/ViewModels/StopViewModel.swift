@@ -4,10 +4,13 @@ import Foundation
 final class StopViewModel {
     var stopCode: String
     var stopName: String = ""
-    var routes: [BusRoute] = []
+    private(set) var routes: [BusRoute] = []
     var isLoading: Bool = false
+    var isRefreshing: Bool = false
     var errorMessage: String?
+    private(set) var lastFetchAt: Date?
 
+    private var lastRequestAt: Date?
     private let client: BusAPIClient
 
     init(stopCode: String, client: BusAPIClient = .live) {
@@ -15,16 +18,54 @@ final class StopViewModel {
         self.client = client
     }
 
-    func load() async {
-        isLoading = true
-        errorMessage = nil
+    var arrivalCards: [ArrivalCard] {
+        deriveArrivalCards(routes: routes)
+    }
+
+    func load(force: Bool = false) async {
+        let now = Date()
+        if !force,
+           let last = lastRequestAt,
+           now.timeIntervalSince(last) < RefreshPolicy.minRequestGap {
+            return
+        }
+        lastRequestAt = now
+
+        if routes.isEmpty {
+            isLoading = true
+        } else {
+            isRefreshing = true
+        }
+
         do {
             let response = try await client.fetchArrivals(stopCode: stopCode)
             stopName = response.stopName
             routes = response.routes
+            lastFetchAt = Date()
+            errorMessage = nil
         } catch {
             errorMessage = error.localizedDescription
         }
+
         isLoading = false
+        isRefreshing = false
+    }
+
+    func autoRefreshLoop() async {
+        while !Task.isCancelled {
+            try? await Task.sleep(for: .seconds(RefreshPolicy.autoRefreshInterval))
+            if Task.isCancelled { break }
+            await load()
+        }
+    }
+
+    func isStale(at now: Date) -> Bool {
+        guard let last = lastFetchAt else { return false }
+        return now.timeIntervalSince(last) > RefreshPolicy.staleThreshold
+    }
+
+    func secondsSinceFetch(at now: Date) -> Int? {
+        guard let last = lastFetchAt else { return nil }
+        return Int(now.timeIntervalSince(last))
     }
 }

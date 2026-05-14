@@ -6,36 +6,42 @@ struct ContentView: View {
     var body: some View {
         NavigationStack {
             List {
-                if viewModel.isLoading && viewModel.routes.isEmpty {
+                Section {
+                    StaleIndicator(viewModel: viewModel)
+                }
+
+                if viewModel.isLoading && viewModel.arrivalCards.isEmpty {
                     Text("Loading…")
-                } else if let error = viewModel.errorMessage {
+                } else if let error = viewModel.errorMessage, viewModel.arrivalCards.isEmpty {
                     Text(error).foregroundStyle(.red)
-                } else if viewModel.routes.isEmpty {
+                } else if viewModel.arrivalCards.isEmpty {
                     Text("No arrivals.")
                 } else {
-                    ForEach(viewModel.routes) { route in
-                        Section(header: Text("\(route.route) — \(route.direction)")) {
-                            ForEach(route.arrivals) { arrival in
-                                VStack(alignment: .leading) {
-                                    Text("\(arrival.minutes) — \(arrival.stopsAway)")
-                                    Text("vehicle \(arrival.vehicleId)")
-                                        .font(.caption)
-                                        .foregroundStyle(.secondary)
-                                }
-                            }
-                        }
+                    ForEach(viewModel.arrivalCards) { card in
+                        ArrivalCardRow(card: card)
                     }
                 }
             }
-            .navigationTitle(viewModel.stopName.isEmpty ? "Stop \(viewModel.stopCode)" : viewModel.stopName)
+            .navigationTitle(
+                viewModel.stopName.isEmpty
+                    ? "Stop \(viewModel.stopCode)"
+                    : viewModel.stopName
+            )
             .toolbar {
-                Button("Refresh") {
-                    Task { await viewModel.load() }
+                Button {
+                    Task { await viewModel.load(force: true) }
+                } label: {
+                    if viewModel.isRefreshing {
+                        ProgressView()
+                    } else {
+                        Text("Refresh")
+                    }
                 }
-                .disabled(viewModel.isLoading)
+                .disabled(viewModel.isLoading || viewModel.isRefreshing)
             }
             .task {
                 await viewModel.load()
+                await viewModel.autoRefreshLoop()
             }
         }
     }
