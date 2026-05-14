@@ -18,6 +18,7 @@ struct ContentView: View {
                         SettingsGearButton()
                             .padding(.top, 8)
                     }
+                    .frame(width: DesignTokens.arrivalCardMaxWidth, alignment: .leading)
 
                     bodyContent
 
