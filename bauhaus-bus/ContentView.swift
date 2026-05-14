@@ -4,37 +4,72 @@ struct ContentView: View {
     @State private var viewModel = StopViewModel(stopCode: "402854")
 
     var body: some View {
-        NavigationStack {
-            List {
-                Section {
-                    StaleIndicator(viewModel: viewModel)
-                }
+        ZStack {
+            DesignTokens.background.ignoresSafeArea()
 
-                if viewModel.isLoading && viewModel.arrivalCards.isEmpty {
-                    Text("Loading…")
-                } else if let error = viewModel.errorMessage, viewModel.arrivalCards.isEmpty {
-                    Text(error).foregroundStyle(.red)
-                } else if viewModel.arrivalCards.isEmpty {
-                    Text("No arrivals.")
-                } else {
-                    ForEach(viewModel.arrivalCards) { card in
-                        ArrivalCardRow(card: card)
+            ScrollView {
+                VStack(spacing: DesignTokens.cardSpacing) {
+                    HStack(alignment: .top, spacing: 12) {
+                        StopHeaderCard(
+                            stopName: viewModel.stopName,
+                            stopCode: viewModel.stopCode,
+                            onTap: {}
+                        )
+                        SettingsGearButton()
+                            .padding(.top, 8)
                     }
+
+                    bodyContent
+
+                    StaleIndicator(viewModel: viewModel)
+                        .frame(maxWidth: .infinity, alignment: .center)
+                        .padding(.top, 4)
                 }
+                .padding(.horizontal, 16)
+                .padding(.top, 12)
+                .padding(.bottom, 24)
             }
-            .navigationTitle(
-                viewModel.stopName.isEmpty
-                    ? "Stop \(viewModel.stopCode)"
-                    : viewModel.stopName
-            )
-            .toolbar {
-                RefreshToolbarButton(viewModel: viewModel)
-            }
-            .task {
-                await viewModel.load()
-                await viewModel.autoRefreshLoop()
+            .refreshable {
+                await viewModel.load(force: true)
             }
         }
+        .task {
+            await viewModel.load()
+            await viewModel.autoRefreshLoop()
+        }
+    }
+
+    @ViewBuilder
+    private var bodyContent: some View {
+        if viewModel.isLoading && viewModel.arrivalCards.isEmpty {
+            Text("Loading…")
+                .foregroundStyle(DesignTokens.secondaryText)
+                .padding()
+        } else if let error = viewModel.errorMessage, viewModel.arrivalCards.isEmpty {
+            Text(error)
+                .foregroundStyle(.red)
+                .padding()
+        } else if viewModel.arrivalCards.isEmpty {
+            Text("No arrivals.")
+                .foregroundStyle(DesignTokens.secondaryText)
+                .padding()
+        } else {
+            ForEach(viewModel.arrivalCards) { card in
+                ArrivalCardRow(card: card)
+            }
+        }
+    }
+}
+
+private struct SettingsGearButton: View {
+    var body: some View {
+        Button(action: {}) {
+            Image(systemName: "gearshape")
+                .font(.system(size: 20, weight: .regular))
+                .foregroundStyle(DesignTokens.secondaryText)
+                .frame(width: 36, height: 36)
+        }
+        .buttonStyle(.plain)
     }
 }
 
